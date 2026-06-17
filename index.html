@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELOTYPE — Learn to Type Faster</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <main id="app">
+
+    <!-- ===================== MENU ===================== -->
+    <section id="screen-menu" class="screen active">
+      <div class="logo">
+        <h1 class="title">VELO<span>TYPE</span></h1>
+        <p class="tagline">Race the ghost. Beat your keys. Type faster.</p>
+      </div>
+
+      <div class="menu-stats" id="menu-stats"></div>
+
+      <div class="level-card" id="menu-level-card">
+        <div class="level-card-top">
+          <span class="lvl-badge">LVL <b id="menu-level">1</b></span>
+          <span class="lvl-name" id="menu-level-name">Home Row</span>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" id="menu-xp-fill"></div></div>
+        <div class="xp-label" id="menu-xp-label">0 / 100 XP</div>
+        <p class="level-keys" id="menu-level-keys"></p>
+      </div>
+
+      <div class="difficulty-wrap">
+        <p class="difficulty-label">Difficulty</p>
+        <div class="difficulty" id="difficulty">
+          <button class="diff-btn" data-diff="easy">Easy</button>
+          <button class="diff-btn" data-diff="normal">Normal</button>
+          <button class="diff-btn" data-diff="hard">Hard</button>
+        </div>
+        <p class="difficulty-hint" id="difficulty-hint"></p>
+      </div>
+
+      <button class="btn btn-primary btn-big" id="btn-start">▶ START RACE</button>
+
+      <div class="menu-actions">
+        <button class="btn btn-ghost" id="btn-sound">🔊 Sound: On</button>
+        <button class="btn btn-ghost" id="btn-reset">↺ Reset Progress</button>
+      </div>
+
+      <p class="hint">Tip: accuracy unlocks levels — speed is the reward, not the goal.</p>
+    </section>
+
+    <!-- ===================== RACE ===================== -->
+    <section id="screen-race" class="screen">
+      <div class="hud">
+        <div class="hud-item"><span class="hud-val" id="hud-wpm">0</span><span class="hud-label">WPM</span></div>
+        <div class="hud-item"><span class="hud-val" id="hud-acc">100<small>%</small></span><span class="hud-label">ACCURACY</span></div>
+        <div class="hud-item"><span class="hud-val" id="hud-streak">0</span><span class="hud-label">STREAK</span></div>
+        <div class="hud-item"><span class="hud-val" id="hud-level">1</span><span class="hud-label">LEVEL</span></div>
+        <button class="btn btn-ghost btn-quit" id="btn-quit">✕</button>
+      </div>
+
+      <div class="track">
+        <div class="track-lane">
+          <div class="racer racer-ghost" id="racer-ghost" title="Ghost pace">👻</div>
+        </div>
+        <div class="track-lane">
+          <div class="racer racer-you" id="racer-you" title="You">🏎️</div>
+        </div>
+        <div class="finish-flag">🏁</div>
+      </div>
+
+      <div class="combo-wrap"><span class="combo" id="combo"></span></div>
+
+      <div class="passage-box">
+        <div class="passage" id="passage" tabindex="0"></div>
+      </div>
+
+      <p class="row-hint" id="row-hint"></p>
+      <p class="hint">Type the text above. Backspace to fix. The race starts on your first keystroke.</p>
+    </section>
+
+    <!-- ===================== RESULTS ===================== -->
+    <section id="screen-results" class="screen">
+      <h2 class="results-title" id="results-title">RACE COMPLETE</h2>
+      <div class="stars" id="results-stars"></div>
+
+      <div class="results-grid">
+        <div class="result-stat"><span id="res-wpm">0</span><label>WPM</label></div>
+        <div class="result-stat"><span id="res-acc">0%</span><label>Accuracy</label></div>
+        <div class="result-stat"><span id="res-streak">0</span><label>Best Streak</label></div>
+        <div class="result-stat"><span id="res-time">0s</span><label>Time</label></div>
+      </div>
+
+      <div class="results-callout" id="results-callout"></div>
+
+      <div class="weak-keys">
+        <h3>Focus next on</h3>
+        <div class="key-chips" id="weak-keys"></div>
+      </div>
+
+      <div class="trend">
+        <h3>WPM trend</h3>
+        <svg id="trend-chart" viewBox="0 0 320 90" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn btn-primary" id="btn-next">Next Race ▶</button>
+        <button class="btn btn-ghost" id="btn-replay">↻ Replay</button>
+        <button class="btn btn-ghost" id="btn-menu">☰ Menu</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Level-up overlay -->
+  <div id="levelup" class="overlay hidden">
+    <div class="levelup-card">
+      <div class="levelup-spark">⚡</div>
+      <h2>LEVEL UP!</h2>
+      <p class="levelup-lvl">Level <b id="levelup-num">2</b></p>
+      <p class="levelup-name" id="levelup-name"></p>
+      <p class="levelup-unlock" id="levelup-unlock"></p>
+      <button class="btn btn-primary" id="levelup-continue">Continue</button>
+    </div>
+  </div>
+
+  <script src="js/words.js?v=2"></script>
+  <script src="js/stats.js?v=2"></script>
+  <script src="js/passage.js?v=2"></script>
+  <script src="js/game.js?v=2"></script>
+</body>
+</html>
